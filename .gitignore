@@ -1,0 +1,6 @@
+/target
+/devnet
+/devnet.init.log
+*.wallet.json
+*.key
+/smoke

@@ -1,0 +1,53 @@
+# Build, test, and run a 4-validator devnet smoke test on every push.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  build-test-devnet:
+    name: build, test, devnet smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: rustfmt
+        run: cargo fmt --all --check
+      - name: build (release)
+        run: cargo build --release --locked
+      - name: tests (unit + 4-validator deterministic simulation)
+        run: cargo test --release --locked
+      - name: measured sizes
+        run: ./target/release/qstate-chain sizes
+      - name: devnet smoke (4 validators, signed transfers, key rotation, short load test)
+        run: scripts/devnet.sh --bench --bin ./target/release/qstate-chain --senders 4 --txs 25
+      - name: upload devnet logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: devnet-logs
+          path: |
+            devnet/*.log
+            devnet/bench.json
+            devnet/idle-stats.json
+            devnet/genesis.toml
+          if-no-files-found: ignore

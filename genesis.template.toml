@@ -1,0 +1,43 @@
+# qstate-chain genesis TEMPLATE for a public network (testnet or mainnet).
+#
+# Every value marked TO_SET is an economic or launch decision for the project owner. The node
+# refuses to load a genesis file that still contains TO_SET, so nothing launches by accident.
+# `qstate-chain genesis show <file>` validates a filled-in copy and prints its hash.
+#
+# Units: balances, fees and rewards are in base units; 1 QSTATE = 10^decimals base units.
+# Total supply at genesis = sum of allocations; it grows only by block_reward per block.
+
+chain_id = "TO_SET"            # u64, unique per network; bound into every transaction and vote
+network = "TO_SET"             # e.g. "qstate-testnet-1"
+token_symbol = "QSTATE"
+decimals = 9
+
+# --- Economics (TO_SET by the owner) -----------------------------------------------------------
+fee = "TO_SET"                 # flat fee per transaction, base units
+fee_collector = "TO_SET"       # qs... address that receives fees, or "" to burn them
+block_reward = "TO_SET"        # base units minted per finalized block to the proposer's reward_address (0 = fixed supply)
+
+[consensus]
+block_time_ms = 200            # minimum spacing between a block and its parent
+leader_timeout_ms = 1000       # wait for a proposal before voting to skip the view
+leader_term_length = 100       # consecutive views per leader (round-robin, stable leaders)
+max_block_bytes = 4194304      # 4 MiB
+max_block_txs = 2000
+
+# --- Validators (one block per validator) -------------------------------------------------------
+# public_key: hex ML-DSA-65 key from `qstate-chain keygen --out <file>`
+# p2p_address: host:port other validators dial
+# reward_address: qs... account credited with this validator's block rewards ("" = none)
+[[validators]]
+name = "validator-0"
+public_key = "TO_SET"
+p2p_address = "TO_SET"
+reward_address = "TO_SET"
+
+# --- Allocations (the genesis supply) -----------------------------------------------------------
+# One block per account. Addresses come from `qstate-chain wallet new` (hybrid ML-DSA + SLH-DSA
+# key sets); the key set is revealed on the account's first spend.
+[[allocations]]
+address = "TO_SET"
+balance = "TO_SET"
+label = "TO_SET"               # e.g. treasury, team, ecosystem, public sale (labels are not enforced)

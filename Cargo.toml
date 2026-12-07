@@ -1,0 +1,64 @@
+[package]
+name = "qstate-chain"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Post-quantum Layer 1: Commonware simplex BFT with ML-DSA-65 validator votes, ML-KEM-768 p2p handshakes, and qstate hybrid ML-DSA + SLH-DSA accounts."
+repository = "https://github.com/Mattbusel/qstate-chain"
+publish = false
+
+[[bin]]
+name = "qstate-chain"
+path = "src/main.rs"
+
+[dependencies]
+# Commonware is pinned to the monorepo revision that carries the ML-DSA-65 simplex scheme and the
+# ML-KEM-768 handshake (the same revision Commonware's own alto `pq` proof of concept used).
+# No crates.io release of Commonware ships these yet.
+commonware-actor = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-broadcast = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-codec = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-consensus = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-cryptography = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-formatting = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-math = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-p2p = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-parallel = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-resolver = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-runtime = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-storage = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-stream = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+commonware-utils = { git = "https://github.com/commonwarexyz/monorepo", rev = "5cdbe61c966c953d7e5ce5aee7f96c3afc315e33" }
+
+# Post-quantum accounts: hybrid ML-DSA-87 + SLH-DSA key sets, transactions, rotation.
+qstate = "0.1.0"
+rayon = "1.10"
+
+bytes = "1.7.1"
+futures = "0.3.31"
+governor = "0.10.2"
+rand = "0.10.2"
+thiserror = "2.0.12"
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["fmt", "env-filter"] }
+
+clap = { version = "4.5.18", features = ["derive"] }
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+hex = "0.4"
+anyhow = "1.0"
+
+axum = "0.8.8"
+tokio = { version = "1.41.0", features = ["rt-multi-thread", "net", "macros", "signal", "time"] }
+ureq = { version = "2.12", default-features = false, features = ["json"] }
+
+[profile.release]
+# Same safety setting as alto: keep overflow checks on in release builds.
+overflow-checks = true
+
+[profile.dev]
+overflow-checks = true
+# SLH-DSA and ML-DSA are very slow without optimization; optimize dependencies even in dev builds.
+[profile.dev.package."*"]
+opt-level = 3
